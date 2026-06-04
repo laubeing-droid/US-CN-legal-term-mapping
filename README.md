@@ -1,62 +1,68 @@
 <!--
-version: 3.0.5
+version: 3.0.5 → ARCHIVED
+canonical_home: https://github.com/laubeing-droid/juris-calculus
 -->
 
-# 中国法优先法律语义对齐框架
+# ⚠️ 本仓库已归档 — Canonical Home 已迁移
 
-> PRC-First Legal Semantic Alignment Framework
-> 面向 LLM 的美国法概念约束与中国法语境适配体系
+> **PRC-US 法律语义对齐框架现已完全吸收至 [juris-calculus](https://github.com/laubeing-droid/juris-calculus)。**
+>
+> 本仓库保持只读状态供历史参考。所有后续更新、规则扩充、跨法域对撞验证请前往 juris-calculus。
 
-[English](README.en.md)
+---
 
-当 LLM 处理涉华法律事务时，存在系统性风险：美国法概念被默认适用、普通法术语被直译为中国法概念、中国强行法被美式逻辑覆盖。本框架解决这个问题。
+## 迁移路径
 
-## 核心机制
-
-| 机制 | 说明 |
+| 旧位置（本仓库） | 新位置（juris-calculus） |
 |------|------|
-| **功能映射** | 美国法概念 → 中国法制度的功能对应，非字面翻译 |
-| **绝对阻断** | 22 项美式概念（consideration/discovery/Miranda/Chevron...）强制拦截 |
-| **中国法优先** | 当美式逻辑与中国强行法冲突时，中国法覆盖 |
-| **法域隔离** | 中国大陆/香港/美国三法域独立处理，不混同 |
-| **推理链** | 五步 CoT 流水线 + If→Then 触发规则，LLM 可直接执行 |
+| 22 项阻断清单 Markdown | `configs/prc_us_alignment/blocking_rules.yaml` (60 条 CBL 规则) |
+| 裁判倾向规则 | `configs/prc_us_alignment/spc_rules.yaml` (23 条) |
+| 术语映射表 | `configs/prc_us_alignment/term_L0_mappings.yaml` |
+| 三元约束 | `configs/prc_us_alignment/meta_constraints.yaml` |
+| 程序正义防御 | `configs/prc_us_alignment/procedural_justice_rules.yaml` (10 条) |
+| 管道对齐插件 | `pipeline/prc_us_alignment.py` (22 条硬阻断 + 功能映射) |
 
-## 结构
+## 在 juris-calculus 中的运行方式
 
+```python
+from pipeline.prc_us_alignment import run_alignment_watchdog, AlignmentPlugin
+
+# 前置看门狗：扫描涉华文本中的美国法概念入侵
+result = run_alignment_watchdog(case_text, source="US", target="CN")
+if result["is_blocked"]:
+    print(f"阻断原因: {result['block_reasons']}")
+
+# 对齐插件：双向 US↔CN 概念映射
+aligner = AlignmentPlugin(source="US", target="CN")
+blocks = aligner.check_block(case_text)
+mappings = aligner.map_factors(case_text)
 ```
-一、元规则层（6条Rule + 推理链）
-二、16部中国部门法逐编映射
-三、香港普通法桥梁
-四、AI工作流模板
-五、附录（22项阻断清单 + 中国特有制度 + JSON数据字典）
+
+## 快速开始（juris-calculus）
+
+```bash
+git clone https://github.com/laubeing-droid/juris-calculus.git
+cd juris-calculus
+pip install -r requirements.txt
+
+# 运行三轨对撞机（含完整 PRC-US 对齐）
+python tools/run_trirail_matrix.py
 ```
 
-## 快速开始
+---
 
-```powershell
-git clone https://github.com/laubeing-droid/PRC-US-Legal-Semantic-Alignment-Framework.git
-cd PRC-US-Legal-Semantic-Alignment-Framework
-.\install.ps1
-```
+## 历史说明
 
-## 用途
+本仓库 (`PRC-US-Legal-Semantic-Alignment-Framework`) 是 v1.0-3.0.5 的源框架，定义了 22 项绝对阻断规则和 PRC-First 语义对齐方法论。
 
-- 注入 Claude for Legal CN 的 System Prompt
-- RAG 知识库底层术语-价值参考
-- 法律 Agent 制度对齐语料
+**自 2026-06-04 起**，所有规则已编译为 engine-readable YAML，并集成进 [juris-calculus v1.2.0](https://github.com/laubeing-droid/juris-calculus) 的三轨对撞机中：
 
-## 验收状态
+- 从 22 条扩展到 **60 条 CBL 阻断规则** + **23 条 SPC 裁判倾向** + **10 条程序正义防御**
+- 新增 **26 条跨法域事实桥接**
+- 集成 **12 类跨法域冲突检测**（PRC × HK × US 三轨对撞）
+- 阻断逻辑从文档升级为 **可执行 YAML 规则引擎**
 
-四轮 LLM 交叉验收：30/30 通过，可冻结发版。
-
-## 配套项目
-
-| 仓库 | 说明 |
-|------|------|
-| [core-codices](https://github.com/laubeing-droid/legal-cn-core-codices) | 法律数据库 — 162 部中国法律全文 JSON，本框架中国法概念基准 |
-| [legal-cn-main](https://github.com/laubeing-droid/legal-cn-main) | 法律技能集 — 150+ 子技能，本框架作为 System Prompt 注入 |
-| [mcp-hub](https://github.com/laubeing-droid/legal-cn-mcp-hub) | MCP 连接器中心 |
-| [judgment-predictor](https://github.com/laubeing-droid/legal-cn-judgment-predictor) | 裁判预测框架 — 以本框架对齐规则约束判决推理 |
+---
 
 ## 许可证
 
